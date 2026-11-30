@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { flip } from 'svelte/animate';
+	import { quintOut } from 'svelte/easing';
+	import type { TransitionConfig } from 'svelte/transition';
 	import { cn } from './cn';
 	import {
 		dismissToast,
@@ -16,6 +19,19 @@
 	};
 
 	let region: HTMLDivElement | undefined = $state();
+
+	const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+	// `translate` and `scale`, not `transform`: flip owns `transform`, and would keep an offset it read mid-entrance.
+	const rise = (): TransitionConfig => {
+		const y = reduced() ? 0 : 16;
+		return { duration: 250, easing: quintOut, css: (t, u) => `opacity: ${t}; translate: 0 ${u * y}px` };
+	};
+
+	const sink = (): TransitionConfig => {
+		const start = reduced() ? 1 : 0.95;
+		return { duration: 150, easing: quintOut, css: (t) => `opacity: ${t}; scale: ${start + (1 - start) * t}` };
+	};
 
 	$effect(() => {
 		if ($toasts.length === 0) releaseToasts('hover');
@@ -47,6 +63,9 @@
 				variantClass[t.variant]
 			)}
 			role={t.variant === 'error' ? 'alert' : 'status'}
+			in:rise
+			out:sink
+			animate:flip={{ duration: reduced() ? 0 : 250, easing: quintOut }}
 		>
 			<p class="min-w-0 flex-1 translate-y-px text-sm leading-none">{t.message}</p>
 			<button
