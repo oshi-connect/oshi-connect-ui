@@ -39,6 +39,7 @@ html[data-theme='dark'] {
 	--ds-shadow-lg: 0 10px 28px rgb(31 21 40 / 0.14);
 	--ds-transition-fast: 150ms;
 	--ds-transition-normal: 250ms;
+	--ds-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 html[data-theme='dark'] {
@@ -102,6 +103,9 @@ html[data-theme='dark'] {
 
 	--transition-duration-ds-fast: var(--ds-transition-fast);
 	--transition-duration-ds-normal: var(--ds-transition-normal);
+
+	--ease-ds-out: var(--ds-ease-out);
+	--default-transition-timing-function: var(--ds-ease-out);
 }
 
 @layer base {
@@ -149,52 +153,51 @@ html[data-theme='dark'] {
 
 @layer utilities {
 	.fade-in {
-		animation: ds-fade-in var(--ds-transition-normal) ease both;
+		animation: ds-fade-in var(--ds-transition-normal) var(--ds-ease-out) both;
 	}
 
 	.slide-up {
-		animation: ds-slide-up var(--ds-transition-normal) ease both;
+		animation: ds-slide-up var(--ds-transition-normal) var(--ds-ease-out) both;
 	}
 
 	.scale-in {
-		animation: ds-scale-in var(--ds-transition-normal) ease both;
+		animation: ds-scale-in var(--ds-transition-normal) var(--ds-ease-out) both;
 	}
 
 	.stagger-children > * {
-		animation: ds-slide-up 0.45s ease both;
+		animation: ds-slide-up var(--ds-transition-normal) var(--ds-ease-out) both;
 	}
 
 	.stagger-children > *:nth-child(1) {
 		animation-delay: 0ms;
 	}
 	.stagger-children > *:nth-child(2) {
-		animation-delay: 75ms;
+		animation-delay: 40ms;
 	}
 	.stagger-children > *:nth-child(3) {
-		animation-delay: 150ms;
+		animation-delay: 80ms;
 	}
 	.stagger-children > *:nth-child(4) {
-		animation-delay: 225ms;
+		animation-delay: 120ms;
 	}
 	.stagger-children > *:nth-child(5) {
-		animation-delay: 300ms;
+		animation-delay: 160ms;
 	}
 	.stagger-children > *:nth-child(6) {
-		animation-delay: 375ms;
+		animation-delay: 200ms;
 	}
 	.stagger-children > *:nth-child(7) {
-		animation-delay: 450ms;
+		animation-delay: 240ms;
 	}
 	.stagger-children > *:nth-child(8) {
-		animation-delay: 525ms;
+		animation-delay: 280ms;
 	}
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.fade-in,
 	.slide-up,
 	.scale-in,
 	.stagger-children > * {
-		animation: none !important;
+		animation-name: ds-fade-in;
 	}
 }

@@ -41,7 +41,7 @@
 	const busy = $derived(disabled || loading);
 
 	const base =
-		'inline-flex select-none items-center justify-center gap-2 rounded-ds-md font-semibold transition-opacity duration-ds-fast focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ds-primary disabled:pointer-events-none disabled:opacity-50';
+		'inline-flex select-none items-center justify-center gap-2 rounded-ds-md font-semibold transition-[opacity,background-color,scale] duration-ds-fast active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ds-primary disabled:pointer-events-none disabled:opacity-50';
 
 	const variants = {
 		primary: 'bg-ds-primary text-ds-on-primary shadow-ds-sm hover:opacity-90 active:opacity-80',

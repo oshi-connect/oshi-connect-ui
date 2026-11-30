@@ -99,3 +99,57 @@
 		{/if}
 	</div>
 </dialog>
+
+<!--
+	`display` and `overlay` transition as discrete values, so the dialog stays in
+	the top layer until the fade out ends. The open state sets the slower duration,
+	so the dialog opens in 250ms and closes in 150ms.
+-->
+<style>
+	dialog,
+	dialog::backdrop {
+		transition-property: opacity, scale, display, overlay;
+		transition-behavior: allow-discrete;
+		transition-duration: var(--ds-transition-fast);
+		transition-timing-function: var(--ds-ease-out);
+		opacity: 0;
+	}
+
+	dialog {
+		scale: 0.95;
+	}
+
+	dialog[open],
+	dialog[open]::backdrop {
+		transition-duration: var(--ds-transition-normal);
+		opacity: 1;
+	}
+
+	dialog[open] {
+		scale: 1;
+	}
+
+	@starting-style {
+		dialog[open],
+		dialog[open]::backdrop {
+			opacity: 0;
+		}
+
+		dialog[open] {
+			scale: 0.95;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		dialog,
+		dialog[open] {
+			scale: 1;
+		}
+
+		@starting-style {
+			dialog[open] {
+				scale: 1;
+			}
+		}
+	}
+</style>

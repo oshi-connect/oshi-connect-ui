@@ -35,7 +35,7 @@
 </script>
 
 <svg
-	class={cn('animate-spin', sizeClasses[size], toneClasses[variant], className)}
+	class={cn('animate-[spin_0.75s_linear_infinite]', sizeClasses[size], toneClasses[variant], className)}
 	xmlns="http://www.w3.org/2000/svg"
 	fill="none"
 	viewBox="0 0 24 24"
