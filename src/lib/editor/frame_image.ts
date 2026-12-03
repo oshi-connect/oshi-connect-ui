@@ -47,3 +47,34 @@ export function loadFrameImageOntoCanvas(
 
   return frame
 }
+
+/**
+ * Shows the session frame as an image between the photo and the ink canvas.
+ * On the canvas it shared a layer with the ink, so the eraser cut holes in it.
+ */
+export function mountSketchFrame(
+  canvasWrapper: HTMLElement,
+  src: string,
+  width: number,
+  height: number
+): HTMLImageElement {
+  const frame = document.createElement("img")
+  frame.alt = ""
+  frame.crossOrigin = "anonymous"
+  frame.dataset.role = "sketch-frame"
+  Object.assign(frame.style, {
+    position: "absolute",
+    left: "0",
+    top: "0",
+    pointerEvents: "none"
+  })
+  sizeSketchFrame(frame, width, height)
+  canvasWrapper.before(frame)
+  frame.src = src
+  return frame
+}
+
+export function sizeSketchFrame(frame: HTMLImageElement, width: number, height: number): void {
+  frame.style.width = `${width}px`
+  frame.style.height = `${height}px`
+}

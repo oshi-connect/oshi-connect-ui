@@ -239,7 +239,7 @@ const pathFromCommands = (commands: PathCommand[], options: fabric.IPathOptions)
 const buildObject = (stroke: SketchStroke, sx: number, sy: number): fabric.Object => {
 	if (stroke.kind === 'group') {
 		const children = stroke.objects.map((child) => buildObject(child, sx, sy));
-		return new fabric.Group(
+		const group = new fabric.Group(
 			children,
 			{
 				left: stroke.left / sx,
@@ -252,6 +252,8 @@ const buildObject = (stroke: SketchStroke, sx: number, sy: number): fabric.Objec
 			},
 			true
 		);
+		sizeRestoredGroup(group, children);
+		return group;
 	}
 	const path = pathFromCommands(scalePath(stroke.path, 1 / sx, 1 / sy), {
 		fill: undefined,
@@ -284,6 +286,22 @@ const buildObject = (stroke: SketchStroke, sx: number, sy: number): fabric.Objec
 	return path;
 };
 
+// An already-grouped Group skips its bounds pass, so width and height stay 0 and
+// fabric skips it when rendering, on screen and in the export. The children sit
+// around the group's center, so their own extents give the size.
+const sizeRestoredGroup = (group: fabric.Group, children: fabric.Object[]): void => {
+	if (children.length === 0) return;
+	const lefts = children.map((child) => child.left ?? 0);
+	const tops = children.map((child) => child.top ?? 0);
+	const rights = children.map((child, i) => lefts[i] + child.getScaledWidth());
+	const bottoms = children.map((child, i) => tops[i] + child.getScaledHeight());
+	group.set({
+		width: Math.max(...rights) - Math.min(...lefts),
+		height: Math.max(...bottoms) - Math.min(...tops)
+	});
+	group.setCoords();
+};
+
 export function applySketch(
 	canvas: fabric.Canvas,
 	document: SketchDocument,
@@ -312,10 +330,11 @@ export function stampEraserPath(path: fabric.Path): void {
 export function submitSketch(input: {
 	canvas: fabric.Canvas;
 	photo: HTMLImageElement;
+	frame?: HTMLImageElement | null;
 	canvasWidth: number;
 	upload: SketchUpload;
 }): Promise<Response> {
-	const { canvas, photo, canvasWidth, upload } = input;
+	const { canvas, photo, frame, canvasWidth, upload } = input;
 	const photoWidth = photo.naturalWidth || photo.width;
 	const photoHeight = photo.naturalHeight || photo.height;
 	const sketch = captureSketch(canvas, canvasWidth, canvas.getHeight(), photoWidth, photoHeight);
@@ -330,6 +349,9 @@ export function submitSketch(input: {
 			return;
 		}
 		exportCtx.drawImage(photo, 0, 0);
+		if (frame?.complete && frame.naturalWidth > 0) {
+			exportCtx.drawImage(frame, 0, 0, photoWidth, photoHeight);
+		}
 
 		const savedBackgroundImage = canvas.backgroundImage;
 		const savedBackgroundColor = canvas.backgroundColor;
