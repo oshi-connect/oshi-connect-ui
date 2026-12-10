@@ -6,7 +6,7 @@ import {
 } from './brushes/pressure_pencil';
 import { FRAME_EXPORT_WIDTH, FRAME_HEIGHT, FRAME_WIDTH } from './constants';
 import { clearDrawings, exportFrame, undoLastStroke } from './export/sketch_export';
-import { loadFrameImageOntoCanvas } from './frame_image';
+import { loadFrameImageOntoCanvas, mountSketchFrame, sizeSketchFrame } from './frame_image';
 import {
 	applySketch,
 	sketchDocumentFromJson,
@@ -16,7 +16,6 @@ import {
 import { loadSvgOntoCanvas } from './svg/signature';
 import { bindActionButtons, bindToolState } from './tools/tool_state';
 import type {
-	FabricObjectWithFrame,
 	PointerSample,
 	UploadFn
 } from './types';
@@ -116,11 +115,15 @@ export function createSketchEditor(config: SketchEditorConfig): SketchEditorInst
 
 	const debugLog = (...args: unknown[]) => console.log('[SketchPressureDebug]', ...args);
 
+	let sketchFrame: HTMLImageElement | null = null;
+
 	const instance: SketchEditorInstance = {
 		resizeObserver: null,
 		dispose() {
 			this.resizeObserver?.disconnect();
 			this.resizeObserver = null;
+			sketchFrame?.remove();
+			sketchFrame = null;
 		}
 	};
 
@@ -205,25 +208,10 @@ export function createSketchEditor(config: SketchEditorConfig): SketchEditorInst
 		}
 
 		if (mode === 'sketch' && frameUrl) {
-			const frameImg = new Image();
-			frameImg.crossOrigin = 'anonymous';
-			frameImg.onload = () => {
-				const frameLayer = new fabric.Image(frameImg, {
-					left: 0,
-					top: 0,
-					scaleX: canvasW / frameImg.width,
-					scaleY: canvasH / frameImg.height,
-					selectable: false,
-					evented: false
-				}) as FabricObjectWithFrame;
-				frameLayer.isFrame = true;
-				canvas.add(frameLayer);
-				canvas.sendToBack(frameLayer);
-				canvas.renderAll();
-			};
-			frameImg.onerror = () =>
+			// fabric wraps canvasEl, so its parent is the canvas wrapper.
+			sketchFrame = mountSketchFrame(canvasEl.parentElement!, frameUrl, canvasW, canvasH);
+			sketchFrame.onerror = () =>
 				console.error('[SketchEditor] Failed to load session frame:', frameUrl);
-			frameImg.src = frameUrl;
 		}
 
 		const upperCanvas = canvas.upperCanvasEl;
@@ -389,6 +377,7 @@ export function createSketchEditor(config: SketchEditorConfig): SketchEditorInst
 						const response = await submitSketch({
 							canvas,
 							photo: img,
+							frame: sketchFrame,
 							canvasWidth: canvas.getWidth(),
 							upload: uploadSketch
 						});
@@ -427,6 +416,7 @@ export function createSketchEditor(config: SketchEditorConfig): SketchEditorInst
 				img.style.width = `${newW}px`;
 				img.style.height = `${newH}px`;
 			}
+			if (sketchFrame) sizeSketchFrame(sketchFrame, newW, newH);
 			canvasW = newW;
 			canvasH = newH;
 			canvas.renderAll();
