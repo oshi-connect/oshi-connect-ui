@@ -10,15 +10,10 @@ Shared Svelte 5 UI kit for Oshi Connect products. Tokens and primitives extracte
 
 ## Install
 
-### GitHub Packages
+### npm
 
-Add to `.npmrc`:
-
-```
-@oshi-connect:registry=https://npm.pkg.github.com
-```
-
-Install (CI needs `packages: read` on the org registry):
+The package is public on the npm registry. You do not need a token or an
+`.npmrc` entry.
 
 ```bash
 pnpm add @oshi-connect/ui
@@ -125,11 +120,13 @@ pnpm dev   # playground catalog
 
 ## Publish
 
-The package is published to GitHub Packages by the `Publish` workflow
-(`.github/workflows/publish.yml`). It runs when a GitHub Release is published
-and can also be triggered manually from the Actions tab. The workflow builds the
-package and runs `pnpm publish` using the built-in `GITHUB_TOKEN`, so no extra
-secret is needed.
+The `Publish` workflow (`.github/workflows/publish.yml`) publishes the package
+to the public npm registry. It runs when a GitHub Release is published. You can
+also start it manually from the Actions tab. The workflow builds the package and
+runs `pnpm publish` with public access and npm provenance.
+
+The workflow needs the repository secret `NPM_TOKEN`. Use an npm granular access
+token that can publish `@oshi-connect/ui`.
 
 To cut a release:
 
@@ -138,7 +135,7 @@ To cut a release:
    `v0.1.0`).
 
 The workflow then publishes `@oshi-connect/ui` to
-`https://npm.pkg.github.com`.
+`https://registry.npmjs.org`.
 
 ## Design source
 
