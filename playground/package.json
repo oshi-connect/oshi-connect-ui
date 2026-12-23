@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "@lucide/svelte": "^1.3.0",
-    "@oshi-connect/ui": "workspace:*"
+    "@oshi-connect/ui": "workspace:@oshiconnect/ui@*"
   },
   "devDependencies": {
     "@sveltejs/adapter-auto": "^6.0.0",

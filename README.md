@@ -1,4 +1,4 @@
-# @oshi-connect/ui
+# @oshiconnect/ui
 
 Shared Svelte 5 UI kit for Oshi Connect products. Tokens and primitives extracted from MiruV.
 
@@ -12,12 +12,15 @@ Shared Svelte 5 UI kit for Oshi Connect products. Tokens and primitives extracte
 
 ### npm
 
-The package is public on the npm registry. You do not need a token or an
-`.npmrc` entry.
+The package is public on the npm registry as `@oshiconnect/ui`. You do not need
+a token or an `.npmrc` entry. Install it with the alias `@oshi-connect/ui`, so
+that the import paths in this README and in the products stay the same:
 
 ```bash
-pnpm add @oshi-connect/ui
+pnpm add @oshi-connect/ui@npm:@oshiconnect/ui
 ```
+
+The dependency then reads `"@oshi-connect/ui": "npm:@oshiconnect/ui@<version>"`.
 
 ### Local sibling
 
@@ -28,7 +31,7 @@ pnpm add @oshi-connect/ui
 Build the package before consuming:
 
 ```bash
-pnpm --filter @oshi-connect/ui build
+pnpm --filter @oshiconnect/ui build
 ```
 
 ## Consume CSS
@@ -126,7 +129,7 @@ also start it manually from the Actions tab. The workflow builds the package and
 runs `pnpm publish` with public access and npm provenance.
 
 The workflow needs the repository secret `NPM_TOKEN`. Use an npm granular access
-token that can publish `@oshi-connect/ui`.
+token that can publish `@oshiconnect/ui`.
 
 To cut a release:
 
@@ -134,7 +137,7 @@ To cut a release:
 2. Create a GitHub Release with a tag that matches the new version (for example
    `v0.1.0`).
 
-The workflow then publishes `@oshi-connect/ui` to
+The workflow then publishes `@oshiconnect/ui` to
 `https://registry.npmjs.org`.
 
 ## Design source
