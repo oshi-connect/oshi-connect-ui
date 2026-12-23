@@ -1,5 +1,5 @@
 {
-  "name": "@oshi-connect/ui",
+  "name": "@oshiconnect/ui",
   "version": "0.2.0",
   "license": "GPL-3.0-or-later",
   "repository": {
@@ -26,10 +26,13 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "!dist/**/__tests__",
+    "!dist/**/*.test.*"
   ],
   "publishConfig": {
-    "registry": "https://npm.pkg.github.com"
+    "registry": "https://registry.npmjs.org",
+    "access": "public"
   },
   "scripts": {
     "dev": "pnpm --filter @oshi-connect/ui-playground dev",
